@@ -74,11 +74,14 @@ class ScannedDirectory(Base):
     completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
-# 数据库连接的超时。asyncpg 不读 libpq 的 keepalives / tcp_user_timeout，只能在这里兜底：
+# 数据库连接的超时。asyncpg 不读 libpq 的 keepalives / tcp_user_timeout，
+# 只能在这里兜底：
 # - DB_CONNECT_TIMEOUT：建连（含认证）的上限，秒（asyncpg.connect 的 timeout）。
-# - DB_COMMAND_TIMEOUT：单条语句的上限，秒（asyncpg 的 command_timeout）。数据库主机宕机、连接卡死时，
-#   语句最多等这么久就报错，而不是挂到内核 TCP 重传超时（约 15 分钟）。也约束下面 pre_ping 的探测语句。
-# - pool_pre_ping：从连接池取连接前先探一次，池里已经断掉的连接（数据库重启、切主）会被丢弃重连。
+# - DB_COMMAND_TIMEOUT：单条语句的上限，秒（asyncpg 的 command_timeout）。
+#   数据库主机宕机、连接卡死时，语句最多等这么久就报错，
+#   而不是挂到内核 TCP 重传超时（约 15 分钟）。也约束 pre_ping 的探测语句。
+# - pool_pre_ping：从连接池取连接前先探一次，
+#   池里已经断掉的连接（数据库重启、切主）会被丢弃重连。
 DB_CONNECT_TIMEOUT = 10.0
 DB_COMMAND_TIMEOUT = 60.0
 
